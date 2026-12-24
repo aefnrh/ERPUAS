@@ -1,0 +1,13 @@
+.site-header .site-nav{position:relative;isolation:isolate}
+.gelembung{position:absolute;top:0;left:0;z-index:-1;opacity:0;pointer-events:none;border-radius:99px;background:linear-gradient(135deg,#ffffff70,#ffffff25);box-shadow:inset 1px 2px 3px #fffc,inset -2px -3px 6px #ffffff40,0 4px 14px #0003;transition:transform .5s cubic-bezier(.34,1.56,.64,1),width .5s cubic-bezier(.34,1.56,.64,1),height .3s,opacity .2s}
+.site-header .site-nav :is(a[aria-current="page"],a:hover,summary:hover,summary[data-aktif]):not(.button){background:transparent;box-shadow:none}
+.rating-cair{display:flex;gap:4px;border:0;padding:0;margin:0}
+.rating-cair legend{font-weight:650}
+.rating-cair label{position:relative;cursor:pointer;font-size:2.6rem;line-height:1.1}
+.rating-cair input{position:absolute;opacity:0;inset:0}
+.rating-cair span{display:block;color:transparent;background:radial-gradient(circle at 50% 0,transparent 9px,#f5a623 10px) 0 0/22px 100% repeat-x,#d9ded9;background-position:0 120%,0 0;background-repeat:repeat-x,no-repeat;background-size:22px 0%,100% 100%;-webkit-background-clip:text;background-clip:text;transition:background-size .6s,transform .2s}
+.rating-cair label[data-isi] span{background-size:22px 120%,100% 100%;animation:ombak 1.4s linear infinite}
+.rating-cair label:hover span{transform:scale(1.15)}
+.rating-cair input:focus-visible+span{outline:3px solid #e98758;border-radius:8px}
+@keyframes ombak{to{background-position:22px 120%,0 0}}
+@media(prefers-reduced-motion:reduce){.gelembung,.rating-cair span{transition:none;animation:none!important}}

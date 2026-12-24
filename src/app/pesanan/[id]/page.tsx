@@ -7,6 +7,8 @@ import {
   unggahBuktiPembayaran,
 } from "@/app/actions/payments";
 import { batalkanPesananSaya, terimaPesanan } from "@/app/actions/pelanggan";
+import { simpanUlasan } from "@/app/actions/ulasan";
+import { RatingCair } from "@/components/rating-cair";
 import { StatusBadge } from "@/components/status-badge";
 import { tanggal, rupiah } from "@/lib/format";
 import { batalkanPesananKedaluwarsa } from "@/lib/orders";
@@ -58,6 +60,10 @@ export default async function DetailPesananPage({
     },
   });
   if (!pesanan) notFound();
+  const produkDibeli = [...new Map(pesanan.detail_pesanan.map((d) => [d.varian_produk.produk.id_produk, d.varian_produk.produk])).values()];
+  const ulasan = await prisma.ulasan.findMany({
+    where: { id_pelanggan: pelanggan.id_pelanggan, id_produk: { in: produkDibeli.map((p) => p.id_produk) } },
+  });
 
   const bisaBayar =
     pesanan.status_pesanan === StatusPesanan.menunggu_pembayaran &&
@@ -231,6 +237,25 @@ export default async function DetailPesananPage({
           </ul>
         ) : <p className="muted">Belum ada riwayat pembayaran.</p>}
       </section>
+      {pesanan.status_pesanan === StatusPesanan.selesai && (
+        <section className="card panel">
+          <h2>Ulasan produk</h2>
+          {produkDibeli.map((produk) => {
+            const lama = ulasan.find((u) => u.id_produk === produk.id_produk);
+            return (
+              <form key={produk.id_produk} action={simpanUlasan} className="form-stack">
+                <input type="hidden" name="id_pesanan" value={pesanan.id_pesanan} />
+                <input type="hidden" name="id_produk" value={produk.id_produk} />
+                <strong>{produk.nama_produk}</strong>
+                <RatingCair awal={lama?.rating} />
+                <label className="field"><span>Komentar (opsional)</span><textarea name="komentar" rows={3} maxLength={500} defaultValue={lama?.komentar ?? ""} /></label>
+                <button className="button primary" type="submit">{lama ? "Perbarui ulasan" : "Kirim ulasan"}</button>
+                <MemuatForm />
+              </form>
+            );
+          })}
+        </section>
+      )}
     </main>
   );
 }

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Peran } from "@prisma/client";
 import { currentUser } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
+import { LiquidTabs } from "@/components/liquid-tabs";
 import { MenuHp } from "@/components/menu-hp";
 import { MenuLainnya, NavLink } from "@/components/nav-link";
 import { SignOutButton } from "@/components/sign-out-button";
@@ -52,6 +53,7 @@ export async function SiteHeader() {
         </Link>
         <MenuHp>
         <nav className="site-nav" aria-label="Navigasi utama">
+          <LiquidTabs />
           {(!pengguna || pengguna.peran === "pelanggan") && <NavLink href="/" label="Katalog" />}
           {pengguna ? (
             <>

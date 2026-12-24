@@ -23,6 +23,8 @@ export default async function ProdukPage({ params }: { params: Promise<{ id: str
     ? await prisma.item_keranjang.findMany({ where: { id_pelanggan: pelanggan.id_pelanggan } })
     : [];
 
+  const nilai = await prisma.ulasan.aggregate({ where: { id_produk: id }, _avg: { rating: true }, _count: true });
+
   return (
     <main id="konten" className="page-wrap">
       <header className="page-heading">
@@ -30,6 +32,11 @@ export default async function ProdukPage({ params }: { params: Promise<{ id: str
         <Link className="button secondary" href="/#produk">Kembali ke katalog</Link>
       </header>
       <p className="muted">{produk.deskripsi}</p>
+      <p>
+        {nilai._count > 0
+          ? `★ ${nilai._avg.rating?.toFixed(1)} dari 5 (${nilai._count} ulasan)`
+          : "Belum ada ulasan"}
+      </p>
       <PilihVarian
         pelanggan={Boolean(pelanggan)}
         varian={produk.varian_produk.map((v) => ({

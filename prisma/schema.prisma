@@ -178,3 +178,15 @@ model mutasi_stok {
   pengguna      pengguna      @relation(fields: [id_pengguna], references: [id_pengguna], onDelete: Restrict)
   pesanan       pesanan?      @relation(fields: [id_pesanan], references: [id_pesanan], onDelete: Restrict)
 }
+
+model ulasan {
+  id_ulasan    String   @id @default(uuid())
+  id_pelanggan String
+  id_produk    String
+  rating       Int
+  komentar     String?
+  tanggal      DateTime @default(now())
+
+  @@unique([id_pelanggan, id_produk])
+  @@index([id_produk])
+}
