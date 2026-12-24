@@ -7,6 +7,7 @@ import { batalkanPesananKedaluwarsa } from "@/lib/orders";
 import { requireRole } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
+import { MemuatForm } from "@/components/memuat-aksi";
 
 const pilihan = Object.values(StatusPesanan).map((nilai) => ({
   nilai,
@@ -100,6 +101,7 @@ export default async function AdminPesananPage({
                           {item.pembayaran.some((pembayaran) => pembayaran.status_bayar === StatusBayar.menunggu) && (
                             <small className="muted">Pembayaran yang menunggu akan dihentikan sesuai metodenya.</small>
                           )}
+                          <MemuatForm />
                         </form>
                       )}
                     {item.pengiriman && <span className="muted">Sudah dikirim</span>}

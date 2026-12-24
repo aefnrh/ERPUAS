@@ -9,6 +9,7 @@ import { currentUser, requireCustomer } from "@/lib/permissions";
 import { batalkanPesananKedaluwarsa } from "@/lib/orders";
 import { prisma } from "@/lib/prisma";
 import { rupiah } from "@/lib/format";
+import { MemuatForm } from "@/components/memuat-aksi";
 
 type Query = Promise<{ q?: string; ukuran?: string; warna?: string; error?: string }>;
 
@@ -192,10 +193,11 @@ export default async function KatalogPage({
                             />
                           </label>
                           <button className="button primary" type="submit">Tambah ke keranjang</button>
+                          <MemuatForm />
                         </form>
                       )
                     ) : (
-                      <Link className="button primary wide" href="/login">Masuk untuk membeli</Link>
+                      <Link className="button primary wide" href="/daftar">Tambah ke keranjang</Link>
                     )}
                   </div>
                 </article>

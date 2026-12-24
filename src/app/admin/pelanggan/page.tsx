@@ -3,6 +3,7 @@ import { FilterBar } from "@/components/filter-bar";
 import { requireRole } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import { Peran } from "@prisma/client";
+import { MemuatForm } from "@/components/memuat-aksi";
 
 export default async function AdminPelangganPage({
   searchParams,
@@ -50,6 +51,7 @@ export default async function AdminPelangganPage({
                       <label className="field"><span>Nomor telepon</span><input name="no_telepon" type="tel" autoComplete="tel" defaultValue={item.no_telepon} minLength={6} maxLength={30} required /></label>
                       <label className="field"><span>Alamat</span><textarea name="alamat" autoComplete="street-address" defaultValue={item.alamat} rows={2} minLength={8} maxLength={2000} required /></label>
                       <button className="button secondary button-small" type="submit">Simpan kontak</button>
+                      <MemuatForm />
                     </form>
                   </td>
                 </tr>

@@ -9,6 +9,7 @@ import { requireRole } from "@/lib/permissions";
 import { batalkanPesananKedaluwarsa } from "@/lib/orders";
 import { prisma } from "@/lib/prisma";
 import { Peran } from "@prisma/client";
+import { MemuatForm } from "@/components/memuat-aksi";
 
 const pesanError: Record<string, string> = {
   data: "Periksa kembali data produk dan varian.",
@@ -67,6 +68,7 @@ export default async function AdminProdukPage({
           <label className="field"><span>Warna varian pertama</span><input name="warna" required maxLength={60} placeholder="Contoh: Sage" /></label>
           <label className="field"><span>Harga (Rupiah)</span><input name="harga" type="number" min="1" step="1" required /></label>
           <button className="button primary" type="submit">Buat produk</button>
+          <MemuatForm />
         </form>
       </section>
 
@@ -90,6 +92,7 @@ export default async function AdminProdukPage({
             <label className="field"><span>Nama produk</span><input name="nama_produk" defaultValue={item.nama_produk} required maxLength={160} /></label>
             <label className="field"><span>Deskripsi</span><textarea name="deskripsi" defaultValue={item.deskripsi} rows={2} required maxLength={5000} /></label>
             <button className="button secondary" type="submit">Simpan informasi</button>
+            <MemuatForm />
           </form>
           <form action={aturAktifProduk} className="inline-actions">
             <input type="hidden" name="id_produk" value={item.id_produk} />
@@ -97,6 +100,7 @@ export default async function AdminProdukPage({
             <button className={item.aktif ? "button danger" : "button secondary"} type="submit">
               {item.aktif ? "Nonaktifkan produk" : "Aktifkan kembali"}
             </button>
+            <MemuatForm />
           </form>
 
           <h3>Varian</h3>
@@ -121,6 +125,7 @@ export default async function AdminProdukPage({
                               Fisik {varian.stok_fisik} · Dipesan {varian.stok_dipesan} · Tersedia {tersedia}
                             </span>
                             <button className="button secondary button-small" type="submit">Simpan varian</button>
+                            <MemuatForm />
                           </form>
                         </td>
                       </tr>
@@ -139,6 +144,7 @@ export default async function AdminProdukPage({
             <label className="field"><span>Warna</span><input name="warna" required maxLength={60} /></label>
             <label className="field"><span>Harga (Rupiah)</span><input name="harga" type="number" min="1" step="1" required /></label>
             <button className="button primary" type="submit">Tambah varian</button>
+            <MemuatForm />
           </form>
         </section>
       ))}

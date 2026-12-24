@@ -7,6 +7,7 @@ import { requireRole } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import { batalkanPesananKedaluwarsa } from "@/lib/orders";
 import { z } from "zod";
+import { MemuatForm } from "@/components/memuat-aksi";
 
 const pilihan = Object.values(StatusBayar).map((nilai) => ({
   nilai,
@@ -82,6 +83,7 @@ export default async function AdminPembayaranPage({
                           <button className="button primary button-small" type="submit" name="keputusan" value="sah">Sahkan</button>
                           <button className="button danger button-small" type="submit" name="keputusan" value="ditolak">Tolak</button>
                         </div>
+                        <MemuatForm />
                       </form>
                     ) : "Sudah diverifikasi"}
                   </td>

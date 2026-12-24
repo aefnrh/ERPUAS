@@ -6,6 +6,7 @@ import { tanggal } from "@/lib/format";
 import { batalkanPesananKedaluwarsa } from "@/lib/orders";
 import { requireRole } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
+import { MemuatForm } from "@/components/memuat-aksi";
 
 const pilihanStatus = Object.values(StatusKirim).map((nilai) => ({
   nilai,
@@ -102,6 +103,7 @@ export default async function PengirimanPage({
                       <label className="field"><span>Kurir</span><input name="kurir" minLength={2} maxLength={100} required /></label>
                       <label className="field"><span>Nomor resi</span><input name="no_resi" minLength={2} maxLength={100} required /></label>
                       <button className="button primary button-small" type="submit">Kirim pesanan</button>
+                      <MemuatForm />
                     </form>
                   </td>
                 </tr>
@@ -131,6 +133,7 @@ export default async function PengirimanPage({
                         <input type="hidden" name="id_pengiriman" value={item.id_pengiriman} />
                         <input type="hidden" name="status_selanjutnya" value="dalam_perjalanan" />
                         <button className="button secondary button-small" type="submit">Tandai dalam perjalanan</button>
+                        <MemuatForm />
                       </form>
                     )}
                     {item.status_kirim === StatusKirim.dalam_perjalanan && (
@@ -138,6 +141,7 @@ export default async function PengirimanPage({
                         <input type="hidden" name="id_pengiriman" value={item.id_pengiriman} />
                         <input type="hidden" name="status_selanjutnya" value="diterima" />
                         <button className="button primary button-small" type="submit">Tandai diterima</button>
+                        <MemuatForm />
                       </form>
                     )}
                     {item.status_kirim === StatusKirim.diterima && "Selesai"}

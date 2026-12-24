@@ -13,6 +13,7 @@ import { getPaymentInstructions } from "@/lib/payment-instructions";
 import { isMidtransConfigured } from "@/lib/midtrans";
 import { requireCustomer } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
+import { MemuatForm } from "@/components/memuat-aksi";
 
 const pesanError: Record<string, string> = {
   bukti: "Pilih file bukti pembayaran yang valid.",
@@ -122,6 +123,7 @@ export default async function DetailPesananPage({
                     <button className="button primary" type="submit">
                       {midtransAktif ? "Lanjutkan pembayaran Midtrans" : "Bayar dengan Midtrans"} · {rupiah(pesanan.total)}
                     </button>
+                    <MemuatForm />
                   </form>
                 </section>
               )}
@@ -150,6 +152,7 @@ export default async function DetailPesananPage({
                     <input type="file" name="bukti" accept="image/jpeg,image/png,application/pdf" required />
                   </label>
                   <button className="button primary" type="submit">Kirim bukti pembayaran</button>
+                  <MemuatForm />
                 </form>
               </>
               ) : !instruksiPembayaran && !midtransTersedia && !midtransAktif ? (

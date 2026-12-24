@@ -2,30 +2,37 @@
 
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { useFormStatus } from "react-dom";
+import { LapisanMemuat } from "@/components/memuat-aksi";
 import { PasswordInput } from "@/components/password-input";
 
 export function LoginForm({ pesan }: { pesan?: string }) {
   const [error, setError] = useState("");
-  const [memuat, setMemuat] = useState(false);
+  const [pindah, mulaiPindah] = useTransition();
   const router = useRouter();
 
   async function masuk(formData: FormData) {
     setError("");
-    setMemuat(true);
     const hasil = await signIn("credentials", {
       email: formData.get("email"),
       password: formData.get("password"),
       redirect: false,
-    });
-    setMemuat(false);
+    }).catch(() => null);
 
-    if (hasil?.error) {
+    if (!hasil) {
+      setError("Tidak dapat terhubung ke server. Periksa koneksi lalu coba lagi.");
+      return;
+    }
+    if (hasil.error) {
       setError("Email atau kata sandi tidak cocok, atau akun sedang nonaktif.");
       return;
     }
-    router.push("/dashboard");
-    router.refresh();
+    // Animasi tetap tampil sampai halaman tujuan benar-benar siap.
+    mulaiPindah(() => {
+      router.push("/dashboard");
+      router.refresh();
+    });
   }
 
   return (
@@ -40,9 +47,21 @@ export function LoginForm({ pesan }: { pesan?: string }) {
         <label htmlFor="login-password">Kata sandi</label>
         <PasswordInput id="login-password" name="password" autoComplete="current-password" required maxLength={128} />
       </div>
+      <TombolMasuk pindah={pindah} />
+    </form>
+  );
+}
+
+// useFormStatus harus dipanggil dari komponen di dalam <form>.
+function TombolMasuk({ pindah }: { pindah: boolean }) {
+  const { pending } = useFormStatus();
+  const memuat = pending || pindah;
+  return (
+    <>
       <button className="button primary wide" type="submit" disabled={memuat}>
         {memuat ? "Memeriksa..." : "Masuk"}
       </button>
-    </form>
+      {memuat && <LapisanMemuat teks={pindah ? "Menyiapkan akun..." : "Memeriksa akun..."} />}
+    </>
   );
 }

@@ -6,6 +6,7 @@ import { tanggal } from "@/lib/format";
 import { batalkanPesananKedaluwarsa } from "@/lib/orders";
 import { requireRole } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
+import { MemuatForm } from "@/components/memuat-aksi";
 
 const pilihanJenis = Object.values(JenisMutasi).map((nilai) => ({
   nilai,
@@ -78,6 +79,7 @@ export default async function GudangPage({
           <label className="field"><span>Jumlah unit</span><input type="number" name="jumlah" min={1} max={100000} step={1} required /></label>
           <label className="field"><span>Keterangan</span><input name="keterangan" minLength={3} maxLength={500} required /></label>
           <button className="button primary" type="submit">Simpan mutasi</button>
+          <MemuatForm />
         </form>
       </section>
 

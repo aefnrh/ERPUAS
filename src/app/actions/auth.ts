@@ -4,7 +4,7 @@ import bcrypt from "bcryptjs";
 import { Peran, Prisma } from "@prisma/client";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { requireUser } from "@/lib/permissions";
+import { requireRole, requireUser } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 
 const daftarSchema = z.object({
@@ -53,6 +53,22 @@ export async function daftarPelanggan(formData: FormData) {
   }
 
   redirect("/login?terdaftar=1");
+}
+
+const profilSchema = daftarSchema.pick({ no_telepon: true, alamat: true });
+
+export async function lengkapiProfil(formData: FormData) {
+  const pengguna = await requireRole(Peran.pelanggan);
+  const data = profilSchema.safeParse(Object.fromEntries(formData));
+  if (!data.success) redirect("/lengkapi-profil?error=data");
+
+  // upsert: aman bila tombol terkirim dua kali; data lama tidak ditimpa.
+  await prisma.pelanggan.upsert({
+    where: { id_pengguna: pengguna.id_pengguna },
+    create: { id_pengguna: pengguna.id_pengguna, ...data.data },
+    update: {},
+  });
+  redirect("/#produk");
 }
 
 const ubahKataSandiSchema = z.object({

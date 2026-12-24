@@ -9,6 +9,7 @@ import { requireCustomer } from "@/lib/permissions";
 import { batalkanPesananKedaluwarsa } from "@/lib/orders";
 import { prisma } from "@/lib/prisma";
 import { rupiah } from "@/lib/format";
+import { MemuatForm } from "@/components/memuat-aksi";
 
 const pesanError: Record<string, string> = {
   alamat: "Masukkan alamat pengiriman yang lengkap.",
@@ -97,6 +98,7 @@ export default async function KeranjangPage({
                               <input type="number" name="jumlah" min={1} max={Math.min(tersedia, 100)} defaultValue={item.jumlah} required />
                             </label>
                             <button className="button secondary button-small" type="submit">Ubah</button>
+                            <MemuatForm />
                           </form>
                         </td>
                         <td data-label="Subtotal">{rupiah(item.varian_produk.harga.toNumber() * item.jumlah)}</td>
@@ -104,6 +106,7 @@ export default async function KeranjangPage({
                           <form action={hapusDariKeranjang}>
                             <input type="hidden" name="id_varian" value={item.id_varian} />
                             <button className="button danger button-small" type="submit">Hapus</button>
+                            <MemuatForm />
                           </form>
                         </td>
                       </tr>
@@ -125,6 +128,7 @@ export default async function KeranjangPage({
               </label>
               <div className="total-line"><span>Total saat ini</span><strong>{rupiah(total)}</strong></div>
               <button className="button primary wide" type="submit">Buat pesanan</button>
+              <MemuatForm />
             </form>
           </section>
         </div>

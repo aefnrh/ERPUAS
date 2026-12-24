@@ -1,6 +1,7 @@
 import { NavLink } from "@/components/nav-link";
 import { TombolCetak } from "@/components/tombol-cetak";
 import type { bacaPeriode } from "@/lib/periode";
+import { MemuatForm } from "@/components/memuat-aksi";
 
 type Props = { judul: string; alamat: string; periode: ReturnType<typeof bacaPeriode> };
 
@@ -27,6 +28,7 @@ export function KepalaLaporan({ judul, alamat, periode }: Props) {
           <label className="field"><span>Dari tanggal</span><input type="date" name="mulai" defaultValue={periode.dariTeks} required /></label>
           <label className="field"><span>Sampai tanggal</span><input type="date" name="sampai" defaultValue={periode.sampaiTeks} required /></label>
           <button className="button primary" type="submit">Tampilkan</button>
+          <MemuatForm teks="Memuat data..." />
         </form>
       </search>
     </>

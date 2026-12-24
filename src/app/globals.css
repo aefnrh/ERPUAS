@@ -1108,3 +1108,28 @@ body:has(.page-wrap)::after,body:has(.auth-page)::after{right:-14vmax;bottom:-16
 }
 @media(prefers-reduced-motion:reduce){body::before,body::after,.page-wrap>*,.auth-page>*{animation:none!important}}
 @media screen{.page-wrap .table-region{padding:8px}.page-wrap .data-table thead th:first-child{border-radius:16px 0 0 16px}.page-wrap .data-table thead th:last-child{border-radius:0 16px 16px 0}.page-wrap .dashboard-grid+.table-region,.page-wrap .dashboard-grid+*{margin-top:20px}}
+
+/* ===== Animasi loading: cincin neon ===== */
+@property --t{syntax:"<number>";inherits:true;initial-value:0}
+.layar-memuat{position:fixed;inset:0;z-index:80;display:grid;place-content:center;justify-items:center;gap:18px;background:#000000f0;color:#fff;cursor:wait;animation:memuat-muncul .25s .12s both}
+.layar-memuat p{margin:0;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:.8rem}
+.cincin{width:120px;height:120px;overflow:visible;fill:none;stroke:#2ee6ff;stroke-width:5;stroke-linecap:round;filter:drop-shadow(0 0 3px #1f6bff) drop-shadow(0 0 9px #1f4dff);animation:cincin-siklus 3s linear infinite}
+/* --t berjalan 0 ke 1; setiap garis menyala saat gilirannya tiba */
+.cincin line{opacity:clamp(0, (var(--t) - var(--giliran) * .03) * 40, 1)}
+@keyframes cincin-siklus{
+  0%{--t:.02;rotate:0deg;scale:1}
+  70%{--t:.74;scale:1.08}
+  75%{--t:1;scale:1.08}
+  97%{--t:1;scale:0}
+  100%{--t:1;rotate:200deg;scale:0}
+}
+@keyframes memuat-muncul{from{opacity:0;visibility:hidden}}
+.memuat-kecil{display:grid;place-items:center;min-height:14rem}
+.memuat-kecil .cincin{width:64px;height:64px}
+/* Pengguna yang mematikan animasi: cincin utuh tanpa gerak */
+@media(prefers-reduced-motion:reduce){.cincin{animation:none;--t:1}}
+
+/* ===== Masuk dengan Google ===== */
+.pemisah{display:flex;align-items:center;gap:12px;margin:14px 0;font-size:.85rem;color:#fff}
+.pemisah::before,.pemisah::after{content:"";flex:1;border-top:1px solid #ffffff70}
+.auth-card .button.tombol-google{width:100%;gap:10px;background:#fff;color:#1f1f1f}

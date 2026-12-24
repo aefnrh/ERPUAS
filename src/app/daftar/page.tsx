@@ -2,10 +2,13 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { daftarPelanggan } from "@/app/actions/auth";
 import { PasswordInput } from "@/components/password-input";
+import { MemuatForm } from "@/components/memuat-aksi";
+import { TombolGoogle } from "@/components/tombol-google";
+import { googleAktif } from "@/lib/google";
 
 const pesanError: Record<string, string> = {
   data: "Periksa kembali data yang dimasukkan.",
-  "email-terdaftar": "Email sudah terdaftar. Silakan masuk atau gunakan email lain.",
+  "email-terdaftar": "Email sudah terdaftar. Silakan masuk (atau pakai tombol Google bila dulu mendaftar dengan Google).",
 };
 
 async function DaftarStatus({
@@ -37,6 +40,12 @@ export default function DaftarPage({
         <Suspense fallback={null}>
           <DaftarStatus searchParams={searchParams} />
         </Suspense>
+        {googleAktif() && (
+          <>
+            <TombolGoogle label="Daftar cepat dengan Google" />
+            <p className="pemisah">atau daftar manual</p>
+          </>
+        )}
         <form action={daftarPelanggan} className="form-stack">
           <label className="field">
             <span>Nama lengkap</span>
@@ -59,6 +68,7 @@ export default function DaftarPage({
             <PasswordInput id="new-password" name="password" autoComplete="new-password" required minLength={8} maxLength={128} />
           </div>
           <button className="button primary wide" type="submit">Buat akun pelanggan</button>
+          <MemuatForm teks="Membuat akun..." />
         </form>
         <p className="auth-footer">Sudah terdaftar? <Link href="/login">Masuk</Link></p>
       </section>

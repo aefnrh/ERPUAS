@@ -1,3 +1,5 @@
+import { MemuatForm } from "@/components/memuat-aksi";
+
 type Pilihan = { nilai: string; label: string };
 type Filter = { name: string; label: string; options: Pilihan[] };
 
@@ -39,6 +41,7 @@ export function FilterBar({
         ))}
         <button className="button secondary" type="submit">Terapkan</button>
         <a className="button button-quiet" href={action}>Reset</a>
+        <MemuatForm teks="Memuat data..." />
       </form>
     </search>
   );

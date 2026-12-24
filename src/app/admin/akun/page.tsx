@@ -5,6 +5,7 @@ import { PasswordInput } from "@/components/password-input";
 import { StatusBadge } from "@/components/status-badge";
 import { requireRole } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
+import { MemuatForm } from "@/components/memuat-aksi";
 
 const pilihanPeran = [
   { nilai: "admin", label: "Admin" },
@@ -69,6 +70,7 @@ export default async function AdminAkunPage({
           <input type="hidden" name="aktif" value="true" />
           <div className="field"><label htmlFor="new-staff-password">Kata sandi awal</label><PasswordInput id="new-staff-password" name="password" autoComplete="new-password" minLength={8} maxLength={128} required /></div>
           <button className="button primary" type="submit">Buat akun staf</button>
+          <MemuatForm />
         </form>
       </section>
       <FilterBar action="/admin/akun" query={query} placeholder="Cari nama atau email" filters={[
@@ -93,6 +95,7 @@ export default async function AdminAkunPage({
                       <label className="field"><span>Status akun</span><select name="aktif" defaultValue={item.aktif ? "true" : "false"}><option value="true">Aktif</option><option value="false" disabled={item.id_pengguna === admin.id_pengguna}>Nonaktif</option></select></label>
                       <div className="field"><label htmlFor={`reset-password-${item.id_pengguna}`}>Atur ulang kata sandi <small>Opsional, minimal 8 karakter</small></label><PasswordInput id={`reset-password-${item.id_pengguna}`} name="password" autoComplete="new-password" minLength={8} maxLength={128} /></div>
                       <button className="button secondary button-small" type="submit">Simpan akun</button>
+                      <MemuatForm />
                     </form>
                   </td>
                   <td data-label="Status"><StatusBadge value={item.aktif ? "aktif" : "nonaktif"} /></td>

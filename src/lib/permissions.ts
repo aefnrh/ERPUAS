@@ -35,11 +35,14 @@ export async function requireRole(...peran: Peran[]) {
 }
 
 export async function requireCustomer() {
+  // Tamu diajak mendaftar (manual atau Google), bukan sekadar disuruh masuk.
+  if (!(await currentUser())) redirect("/daftar");
   const pengguna = await requireRole(Peran.pelanggan);
   const pelanggan = await prisma.pelanggan.findUnique({
     where: { id_pengguna: pengguna.id_pengguna },
     select: { id_pelanggan: true, no_telepon: true, alamat: true },
   });
-  if (!pelanggan) throw new Error("Profil pelanggan tidak ditemukan.");
+  // Pendaftar lewat Google belum punya nomor telepon dan alamat.
+  if (!pelanggan) redirect("/lengkapi-profil");
   return { ...pengguna, ...pelanggan };
 }

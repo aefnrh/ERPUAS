@@ -1,7 +1,9 @@
 import bcrypt from "bcryptjs";
 import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
+import GoogleProvider from "next-auth/providers/google";
 import { z } from "zod";
+import { googleAktif, masukGoogle } from "@/lib/google";
 import { prisma } from "@/lib/prisma";
 
 const kredensialSchema = z.object({
@@ -12,8 +14,19 @@ const kredensialSchema = z.object({
 export const authOptions: NextAuthOptions = {
   secret: process.env.NEXTAUTH_SECRET,
   session: { strategy: "jwt" },
-  pages: { signIn: "/login" },
+  pages: { signIn: "/login", error: "/login" },
   providers: [
+    ...(googleAktif()
+      ? [
+          GoogleProvider({
+            clientId: process.env.GOOGLE_CLIENT_ID!,
+            clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+            authorization: { params: { prompt: "select_account" } },
+            // Peran sebenarnya dibaca dari database pada callback jwt.
+            profile: (p) => ({ id: p.sub, name: p.name, email: p.email, peran: "pelanggan" as const }),
+          }),
+        ]
+      : []),
     CredentialsProvider({
       name: "Email dan kata sandi",
       credentials: {
@@ -44,8 +57,20 @@ export const authOptions: NextAuthOptions = {
     }),
   ],
   callbacks: {
-    async jwt({ token, user }) {
-      if (user) {
+    async signIn({ account, profile }) {
+      if (account?.provider !== "google") return true;
+      return masukGoogle(profile ?? {});
+    },
+    async jwt({ token, user, account }) {
+      if (user && account?.provider === "google") {
+        // ID dari Google diganti dengan ID pengguna di database toko.
+        const pengguna = await prisma.pengguna.findUniqueOrThrow({
+          where: { email: user.email!.trim().toLowerCase() },
+        });
+        token.sub = pengguna.id_pengguna;
+        token.name = pengguna.nama;
+        token.peran = pengguna.peran;
+      } else if (user) {
         token.sub = user.id;
         token.peran = user.peran;
       }
