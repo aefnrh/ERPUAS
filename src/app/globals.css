@@ -1047,3 +1047,64 @@ body:has(.page-wrap){background:radial-gradient(50rem 26rem at 50% 0%,#1f3d3526,
   .site-header:has(~ .toko) .header-inner:has(.menu-hp[data-buka]){background:#1c1917d9}
   .data-table tbody th{display:block;width:100%;padding:8px 0;border-bottom:1px solid #e3e9e5;text-align:left}
 }
+
+/* ===== Liquid glass selaras beranda: pelanggan, petugas, admin, pemilik, login ===== */
+@media screen{
+body:has(.page-wrap),body:has(.auth-page){background:linear-gradient(135deg,#1e2f74,#2f5530 52%,#8f3d5c);background-attachment:fixed;min-height:100vh;color:#fff}
+body:has(.page-wrap)::before,body:has(.page-wrap)::after,body:has(.auth-page)::before,body:has(.auth-page)::after{content:"";position:fixed;z-index:-1;width:48vmax;height:48vmax;filter:blur(40px);opacity:.6;pointer-events:none;animation:kaca-cair 12s ease-in-out infinite alternate}
+body:has(.page-wrap)::before,body:has(.auth-page)::before{left:-14vmax;top:-12vmax;background:#f07c9b}
+body:has(.page-wrap)::after,body:has(.auth-page)::after{right:-14vmax;bottom:-16vmax;background:#6f8ff0;animation-delay:-6s}
+.auth-page{background:none}
+
+.site-header:not(:has(~ .toko)) .header-inner{background:linear-gradient(135deg,#ffffff38,#ffffff12 45%,#ffffff29);-webkit-backdrop-filter:blur(18px) saturate(190%);backdrop-filter:blur(18px) saturate(190%)}
+
+.page-wrap{color:#fff}
+.page-wrap .page-heading{border-color:#ffffff45}
+.page-wrap :is(h1,h2,h3,.muted,.field,.field small,caption,.empty-state,.total-line){color:#fff}
+.page-wrap .eyebrow{color:#fff;opacity:.85}
+.page-wrap a:not(.button){color:#fff}
+
+/* Panel kaca */
+.page-wrap :is(.card,.table-region,.stat-card),.auth-card,.page-wrap .list-links a{background:linear-gradient(135deg,#ffffff38,#ffffff12 45%,#ffffff26);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border:1px solid #ffffff70;box-shadow:inset 1px 1px 1px #ffffffd0,inset -1px -1px 2px #ffffff55,inset 0 0 26px #ffffff1f,0 20px 44px #00000038;color:#fff;text-shadow:0 1px 3px #0005}
+.page-wrap .stat-card :is(span,strong){color:#fff}
+.page-wrap :is(a.card,.stat-card,.list-links a){transition:translate .25s,scale .25s}
+.page-wrap :is(a.card,.stat-card,.list-links a):hover{translate:0 -6px;scale:1.015}
+
+/* Tabel */
+.page-wrap .data-table thead{background:#14203ae6}
+.page-wrap .data-table :is(th,td){color:#fff;border-color:#ffffff30}
+.page-wrap .data-table tbody tr{border-color:#ffffff30;transition:background .2s}
+.page-wrap .data-table tbody tr:hover{background:#ffffff1f}
+
+/* Isian, tombol, label: tetap gelap di atas putih agar terbaca */
+.page-wrap :is(input,select,textarea),.auth-card :is(input,textarea){background-color:#fffffff0;color:#172f2b;border-color:#fff;text-shadow:none}
+.page-wrap .password-visibility-toggle{color:#172f2b}
+:is(.page-wrap,.auth-page) .button{text-shadow:none;transition:translate .2s,scale .2s,box-shadow .2s}
+:is(.page-wrap,.auth-page) .button:not(:disabled):hover{translate:0 -2px;box-shadow:0 10px 20px #0004}
+:is(.page-wrap,.auth-page) .button:not(:disabled):active{scale:.95}
+.page-wrap .button.primary,.page-wrap .button.primary:hover{background:#fff;color:#172f2b}
+.page-wrap :is(.button.secondary,.button-quiet){background:#ffffff26;border-color:#ffffff80;color:#fff}
+.page-wrap .button.danger{background:#fff0ee;color:#8c241d}
+.page-wrap :is(.pill,.status,.notice,.payment-instructions){text-shadow:none}
+.page-wrap .pill{background:#ffffffe6;color:#172f2b}
+.page-wrap .status:not(.success,.warning,.error),.page-wrap .notice:not(.success,.error),.page-wrap .payment-instructions{background:#ffffffeb;color:#172f2b}
+.page-wrap :is(.notice,.payment-instructions) :is(a,h2,h3,p,strong,.muted){color:inherit}
+.tab-laporan a,.tab-laporan a[href="/pemilik/laporan"]:not([aria-current]){background:#ffffff26;border-color:#ffffff80;color:#fff}
+.page-wrap .tab-laporan a[aria-current="page"]{background:#fff;color:#172f2b;text-shadow:none}
+
+/* Grafik memakai kaca terang supaya sumbu dan batang tetap jelas */
+.page-wrap figure.card{background:#ffffffe0;color:#172f2b;text-shadow:none}
+.page-wrap figure.card :is(.eyebrow,.muted){color:#172f2b}
+
+.page-wrap>*,.auth-page>*{animation:kaca-naik .6s backwards}
+.page-wrap>:nth-child(2){animation-delay:.1s}.page-wrap>:nth-child(3){animation-delay:.2s}.page-wrap>:nth-child(n+4){animation-delay:.3s}
+}
+@keyframes kaca-cair{from{border-radius:42% 58% 63% 37%/45% 40% 60% 55%}to{border-radius:63% 37% 40% 60%/58% 62% 38% 42%;transform:translate(8vw,6vh) rotate(60deg)}}
+@keyframes kaca-naik{from{opacity:0;translate:0 36px}}
+@media screen and (max-width:46rem){
+.site-header:not(:has(~ .toko)) .header-inner{background:#17213ae0}
+.page-wrap .data-table tbody tr{background:#ffffff1f}
+.page-wrap .data-table :is(tbody th,td::before){color:#fff}
+}
+@media(prefers-reduced-motion:reduce){body::before,body::after,.page-wrap>*,.auth-page>*{animation:none!important}}
+@media screen{.page-wrap .table-region{padding:8px}.page-wrap .data-table thead th:first-child{border-radius:16px 0 0 16px}.page-wrap .data-table thead th:last-child{border-radius:0 16px 16px 0}.page-wrap .dashboard-grid+.table-region,.page-wrap .dashboard-grid+*{margin-top:20px}}
