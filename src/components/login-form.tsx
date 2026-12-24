@@ -47,6 +47,7 @@ export function LoginForm({ pesan }: { pesan?: string }) {
         <label htmlFor="login-password">Kata sandi</label>
         <PasswordInput id="login-password" name="password" autoComplete="current-password" required maxLength={128} />
       </div>
+      <p><a href="/lupa-sandi">Lupa kata sandi?</a></p>
       <TombolMasuk pindah={pindah} />
     </form>
   );

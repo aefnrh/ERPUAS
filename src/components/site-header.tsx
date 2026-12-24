@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Peran } from "@prisma/client";
 import { currentUser } from "@/lib/permissions";
+import { prisma } from "@/lib/prisma";
 import { MenuHp } from "@/components/menu-hp";
 import { MenuLainnya, NavLink } from "@/components/nav-link";
 import { SignOutButton } from "@/components/sign-out-button";
@@ -34,6 +35,15 @@ const menuLainAdmin = [
 export async function SiteHeader() {
   const pengguna = await currentUser();
 
+  let jumlah = 0;
+  if (pengguna?.peran === "pelanggan") {
+    const p = await prisma.pelanggan.findUnique({ where: { id_pengguna: pengguna.id_pengguna }, select: { id_pelanggan: true } });
+    if (p) {
+      const total = await prisma.item_keranjang.aggregate({ where: { id_pelanggan: p.id_pelanggan }, _sum: { jumlah: true } });
+      jumlah = total._sum.jumlah ?? 0;
+    }
+  }
+
   return (
     <header className="site-header">
       <div className="header-inner">
@@ -46,9 +56,10 @@ export async function SiteHeader() {
           {pengguna ? (
             <>
               {linkPeran[pengguna.peran].map((link) => (
-                <NavLink key={link.href} {...link} />
+                <NavLink key={link.href} {...link} jumlah={link.href === "/keranjang" ? jumlah : 0} />
               ))}
               {pengguna.peran === "admin" && <MenuLainnya tautan={menuLainAdmin} />}
+              {pengguna.peran === "pelanggan" && <NavLink href="/akun/profil" label="Profil" />}
               <NavLink href="/akun/kata-sandi" label="Kata sandi" />
               <span className="nav-user">{pengguna.nama}</span>
               <SignOutButton />

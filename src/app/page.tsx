@@ -1,17 +1,15 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { tambahKeranjang } from "@/app/actions/erp";
 import { Efek } from "@/components/efek";
 import { FilterBar } from "@/components/filter-bar";
 import { HeroSlider } from "@/components/hero-slider";
 import { Tumbler, temaWarna } from "@/components/tumbler";
-import { currentUser, requireCustomer } from "@/lib/permissions";
+import { currentUser } from "@/lib/permissions";
 import { batalkanPesananKedaluwarsa } from "@/lib/orders";
 import { prisma } from "@/lib/prisma";
 import { rupiah } from "@/lib/format";
-import { MemuatForm } from "@/components/memuat-aksi";
 
-type Query = Promise<{ q?: string; ukuran?: string; warna?: string; error?: string }>;
+type Query = Promise<{ q?: string; ukuran?: string; warna?: string }>;
 
 export default async function KatalogPage({
   searchParams,
@@ -69,18 +67,6 @@ export default async function KatalogPage({
       orderBy: { warna: "asc" },
     }),
   ]);
-  const pelanggan =
-    akun?.peran === "pelanggan" ? await requireCustomer() : null;
-  const itemKeranjang = pelanggan
-    ? await prisma.item_keranjang.findMany({
-        where: { id_pelanggan: pelanggan.id_pelanggan },
-        select: { id_varian: true, jumlah: true },
-      })
-    : [];
-  const jumlahDiKeranjang = new Map(
-    itemKeranjang.map((item) => [item.id_varian, item.jumlah]),
-  );
-
   // Etalase memakai satu varian per warna, maksimal 6.
   const semua = produk.flatMap((item) =>
         item.varian_produk.map((v) => ({
@@ -130,80 +116,26 @@ export default async function KatalogPage({
             },
           ]}
         />
-        {query.error && (
-          <p className="notice error" role="alert">
-            {query.error === "stok-habis"
-              ? "Varian tersebut tidak tersedia untuk dibeli."
-              : query.error === "stok-kurang"
-                ? "Jumlah di keranjang ditambah melebihi stok yang tersedia."
-                : query.error === "batas-jumlah"
-                  ? "Maksimal 100 unit untuk satu varian dalam keranjang."
-                  : "Data produk tidak valid."}
-          </p>
-        )}
         <div className="product-grid">
-          {produk.flatMap((item) =>
-            item.varian_produk.map((varian) => {
-              const tersedia = varian.stok_fisik - varian.stok_dipesan;
-              return (
-                <article
-                  className="product-card"
-                  key={varian.id_varian}
-                  style={{ background: temaWarna(varian.warna).bg }}
-                >
-                  <div className="product-art" aria-hidden="true">
-                    <Tumbler warna={varian.warna} />
+          {produk.map((item) => {
+            const utama = item.varian_produk.find((v) => v.stok_fisik > v.stok_dipesan) ?? item.varian_produk[0];
+            const habis = item.varian_produk.every((v) => v.stok_fisik <= v.stok_dipesan);
+            return (
+              <article className="product-card" key={item.id_produk} style={{ background: temaWarna(utama.warna).bg }}>
+                <div className="product-art" aria-hidden="true"><Tumbler warna={utama.warna} /></div>
+                <div className="product-body">
+                  <h3>{item.nama_produk}</h3>
+                  <p className="muted">{item.deskripsi}</p>
+                  <div className="product-meta">
+                    {[...new Set(item.varian_produk.map((v) => v.warna))].map((w) => <span className="pill" key={w}>{w}</span>)}
+                    {habis && <span className="status error">Stok habis</span>}
                   </div>
-                  <div className="product-body">
-                    <h3>{item.nama_produk}</h3>
-                    <p className="muted">{item.deskripsi}</p>
-                    <div className="product-meta">
-                      <span className="pill">{varian.ukuran}</span>
-                      <span className="pill">{varian.warna}</span>
-                      {tersedia <= varian.stok_minimum && (
-                        <span className="status warning">Stok menipis: {tersedia}</span>
-                      )}
-                    </div>
-                    <p className="product-price">{rupiah(varian.harga)}</p>
-                    {(jumlahDiKeranjang.get(varian.id_varian) ?? 0) > 0 && (
-                      <p className="muted">
-                        {jumlahDiKeranjang.get(varian.id_varian)} unit sudah di keranjang
-                      </p>
-                    )}
-                    {tersedia < 1 ? (
-                      <span className="status error">Stok habis</span>
-                    ) : pelanggan ? (
-                      (jumlahDiKeranjang.get(varian.id_varian) ?? 0) >= Math.min(tersedia, 100) ? (
-                        <span className="status warning">Jumlah di keranjang sudah mencapai stok atau batas pembelian.</span>
-                      ) : (
-                        <form action={tambahKeranjang} className="inline-actions">
-                          <input type="hidden" name="id_varian" value={varian.id_varian} />
-                          <label className="field">
-                            <span>Jumlah tambahan</span>
-                            <input
-                              type="number"
-                              name="jumlah"
-                              min={1}
-                              max={Math.min(
-                                tersedia - (jumlahDiKeranjang.get(varian.id_varian) ?? 0),
-                                100 - (jumlahDiKeranjang.get(varian.id_varian) ?? 0),
-                              )}
-                              defaultValue={1}
-                              required
-                            />
-                          </label>
-                          <button className="button primary" type="submit">Tambah ke keranjang</button>
-                          <MemuatForm />
-                        </form>
-                      )
-                    ) : (
-                      <Link className="button primary wide" href="/daftar">Tambah ke keranjang</Link>
-                    )}
-                  </div>
-                </article>
-              );
-            }),
-          )}
+                  <p className="product-price">Mulai {rupiah(item.varian_produk[0].harga)}</p>
+                  <Link className="button primary wide" href={`/produk/${item.id_produk}`}>Pilih varian</Link>
+                </div>
+              </article>
+            );
+          })}
         </div>
         {produk.length === 0 && (
           <p className="empty-state card">Produk tidak ditemukan. Coba ubah kata kunci atau filter.</p>

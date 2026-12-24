@@ -6,6 +6,7 @@ import {
   mulaiPembayaranMidtrans,
   unggahBuktiPembayaran,
 } from "@/app/actions/payments";
+import { batalkanPesananSaya, terimaPesanan } from "@/app/actions/pelanggan";
 import { StatusBadge } from "@/components/status-badge";
 import { tanggal, rupiah } from "@/lib/format";
 import { batalkanPesananKedaluwarsa } from "@/lib/orders";
@@ -16,6 +17,9 @@ import { prisma } from "@/lib/prisma";
 import { MemuatForm } from "@/components/memuat-aksi";
 
 const pesanError: Record<string, string> = {
+  "tidak-bisa-dibatalkan": "Pesanan ini sudah tidak bisa dibatalkan.",
+  "midtrans-batal": "Transaksi Midtrans belum bisa dibatalkan. Coba lagi atau tunggu hingga batas bayar habis.",
+  "belum-bisa-diterima": "Pesanan ini belum bisa ditandai diterima.",
   bukti: "Pilih file bukti pembayaran yang valid.",
   "jenis-atau-ukuran-bukti": "File harus JPG, PNG, atau PDF dan ukurannya maksimal 2 MB.",
   "isi-bukti-tidak-valid": "Isi file tidak sesuai dengan format yang dipilih.",
@@ -105,6 +109,20 @@ export default async function DetailPesananPage({
           )}
           <h2>Alamat kirim</h2>
           <p>{pesanan.alamat_kirim}</p>
+          {pesanan.status_pesanan === StatusPesanan.menunggu_pembayaran && (
+            <form action={batalkanPesananSaya}>
+              <input type="hidden" name="id_pesanan" value={pesanan.id_pesanan} />
+              <button className="button danger" type="submit" data-konfirmasi="Batalkan pesanan ini?">Batalkan pesanan</button>
+              <MemuatForm />
+            </form>
+          )}
+          {pesanan.status_pesanan === StatusPesanan.diproses && pesanan.pengiriman && (
+            <form action={terimaPesanan}>
+              <input type="hidden" name="id_pesanan" value={pesanan.id_pesanan} />
+              <button className="button primary" type="submit" data-konfirmasi="Barang sudah Anda terima dengan baik?">Pesanan diterima</button>
+              <MemuatForm />
+            </form>
+          )}
         </section>
 
         <section className="card panel">
@@ -116,7 +134,7 @@ export default async function DetailPesananPage({
                 <section aria-labelledby="judul-midtrans">
                   <h2 id="judul-midtrans">Pembayaran online</h2>
                   <p className="muted">
-                    Bayar dengan metode yang tersedia di Midtrans. Status pembayaran akan dikonfirmasi otomatis oleh server; ongkos kirim belum dihitung dalam simulasi ini.
+                    Bayar dengan metode yang tersedia di Midtrans. Status pembayaran akan dikonfirmasi otomatis oleh server.
                   </p>
                   <form action={mulaiPembayaranMidtrans} className="form-stack">
                     <input type="hidden" name="id_pesanan" value={pesanan.id_pesanan} />
@@ -142,7 +160,7 @@ export default async function DetailPesananPage({
                     <div><dt>Atas nama</dt><dd>{instruksiPembayaran.accountHolder}</dd></div>
                     <div><dt>Jumlah transfer</dt><dd><strong>{rupiah(pesanan.total)}</strong></dd></div>
                   </dl>
-                  <p className="muted">Transfer tepat sesuai jumlah di atas. Ongkos kirim belum dihitung dalam simulasi ini.</p>
+                  <p className="muted">Transfer tepat sesuai jumlah di atas.</p>
                 </section>
                 <form action={unggahBuktiPembayaran} className="form-stack">
                   <input type="hidden" name="id_pesanan" value={pesanan.id_pesanan} />
@@ -184,6 +202,7 @@ export default async function DetailPesananPage({
                   <td data-label="Subtotal">{rupiah(item.harga_satuan.toNumber() * item.jumlah)}</td>
                 </tr>
               ))}
+              <tr><th scope="row">Ongkos kirim</th><td /><td /><td>{rupiah(pesanan.total.toNumber() - pesanan.detail_pesanan.reduce((n, i) => n + i.harga_satuan.toNumber() * i.jumlah, 0))}</td></tr>
               <tr><th scope="row">Total</th><td /><td /><td><strong>{rupiah(pesanan.total)}</strong></td></tr>
             </tbody>
           </table>

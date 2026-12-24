@@ -15,13 +15,15 @@ const pesanError: Record<string, string> = {
 async function LoginStatus({
   searchParams,
 }: {
-  searchParams: Promise<{ terdaftar?: string; error?: string }>;
+  searchParams: Promise<{ terdaftar?: string; sandi?: string; error?: string }>;
 }) {
   const query = await searchParams;
   const pesan =
     query.terdaftar === "1"
       ? "Akun berhasil dibuat. Silakan masuk."
-      : undefined;
+      : query.sandi === "1"
+        ? "Kata sandi diperbarui. Silakan masuk."
+        : undefined;
   // Kode lain berasal dari proses Google, misalnya dibatalkan atau konfigurasi salah.
   const kesalahan = query.error
     ? pesanError[query.error] ?? "Masuk dengan Google belum berhasil. Silakan coba lagi."

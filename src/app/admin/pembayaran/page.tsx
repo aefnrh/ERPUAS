@@ -81,7 +81,7 @@ export default async function AdminPembayaranPage({
                         <label className="field"><span>Catatan (opsional)</span><textarea name="catatan" rows={2} maxLength={1000} /></label>
                         <div className="inline-actions">
                           <button className="button primary button-small" type="submit" name="keputusan" value="sah">Sahkan</button>
-                          <button className="button danger button-small" type="submit" name="keputusan" value="ditolak">Tolak</button>
+                          <button className="button danger button-small" type="submit" name="keputusan" value="ditolak" data-konfirmasi="Tolak pembayaran ini?">Tolak</button>
                         </div>
                         <MemuatForm />
                       </form>

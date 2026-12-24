@@ -3,6 +3,8 @@ import { Suspense } from "react";
 import { HeaderSembunyi } from "@/components/header-sembunyi";
 import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
+import { BantuForm } from "@/components/bantu-form";
+import { FooterToko } from "@/components/footer-toko";
 
 export const metadata: Metadata = {
   // Cegah browser HP mengubah nomor telepon menjadi tautan (penyebab error hydration).
@@ -26,6 +28,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <HeaderSembunyi />
         </Suspense>
         {children}
+        <Suspense fallback={null}>
+          <FooterToko />
+        </Suspense>
+        <BantuForm />
       </body>
     </html>
   );

@@ -12,11 +12,12 @@ function aktif(halaman: string, href: string) {
   return halaman === href || halaman.startsWith(`${href}/`);
 }
 
-export function NavLink({ href, label }: Tautan) {
+export function NavLink({ href, label, jumlah = 0 }: Tautan & { jumlah?: number }) {
   const halaman = usePathname();
   return (
     <Link href={href} aria-current={aktif(halaman, href) ? "page" : undefined}>
       {label}
+      {jumlah > 0 && <span className="badge-jumlah" aria-label={`${jumlah} barang`}>{jumlah}</span>}
     </Link>
   );
 }

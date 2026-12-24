@@ -97,7 +97,7 @@ export default async function AdminPesananPage({
                       item.status_pesanan !== StatusPesanan.dibatalkan && (
                         <form action={batalkanPesananAdmin}>
                           <input type="hidden" name="id_pesanan" value={item.id_pesanan} />
-                          <button className="button danger button-small" type="submit">Batalkan</button>
+                          <button className="button danger button-small" type="submit" data-konfirmasi="Batalkan pesanan ini? Tindakan ini tidak bisa diurungkan.">Batalkan</button>
                           {item.pembayaran.some((pembayaran) => pembayaran.status_bayar === StatusBayar.menunggu) && (
                             <small className="muted">Pembayaran yang menunggu akan dihentikan sesuai metodenya.</small>
                           )}

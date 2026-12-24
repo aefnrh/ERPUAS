@@ -15,13 +15,13 @@ const daftarSchema = z.object({
   password: z.string().min(8).max(128),
 });
 
-export async function daftarPelanggan(formData: FormData) {
+export async function daftarPelanggan(formData: FormData): Promise<{ error?: string }> {
   const data = daftarSchema.safeParse(Object.fromEntries(formData));
-  if (!data.success) redirect("/daftar?error=data");
+  if (!data.success) return { error: "data" };
 
   const email = data.data.email.toLowerCase();
   const existing = await prisma.pengguna.findUnique({ where: { email } });
-  if (existing) redirect("/daftar?error=email-terdaftar");
+  if (existing) return { error: "email-terdaftar" };
 
   const kata_sandi_hash = await bcrypt.hash(data.data.password, 12);
   try {
@@ -47,12 +47,12 @@ export async function daftarPelanggan(formData: FormData) {
       error instanceof Prisma.PrismaClientKnownRequestError &&
       error.code === "P2002"
     ) {
-      redirect("/daftar?error=email-terdaftar");
+      return { error: "email-terdaftar" };
     }
     throw error;
   }
 
-  redirect("/login?terdaftar=1");
+  return {};
 }
 
 const profilSchema = daftarSchema.pick({ no_telepon: true, alamat: true });

@@ -97,7 +97,7 @@ export default async function AdminProdukPage({
           <form action={aturAktifProduk} className="inline-actions">
             <input type="hidden" name="id_produk" value={item.id_produk} />
             <input type="hidden" name="aktif" value={item.aktif ? "false" : "true"} />
-            <button className={item.aktif ? "button danger" : "button secondary"} type="submit">
+            <button className={item.aktif ? "button danger" : "button secondary"} type="submit" data-konfirmasi={item.aktif ? "Nonaktifkan produk ini dari katalog?" : undefined}>
               {item.aktif ? "Nonaktifkan produk" : "Aktifkan kembali"}
             </button>
             <MemuatForm />

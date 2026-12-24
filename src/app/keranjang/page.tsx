@@ -1,6 +1,5 @@
 import Link from "next/link";
 import {
-  buatPesanan,
   hapusDariKeranjang,
   ubahJumlahKeranjang,
 } from "@/app/actions/erp";
@@ -9,9 +8,11 @@ import { requireCustomer } from "@/lib/permissions";
 import { batalkanPesananKedaluwarsa } from "@/lib/orders";
 import { prisma } from "@/lib/prisma";
 import { rupiah } from "@/lib/format";
+import { FormPesanan } from "@/components/form-pesanan";
 import { MemuatForm } from "@/components/memuat-aksi";
 
 const pesanError: Record<string, string> = {
+  ongkir: "Ongkir perlu dihitung ulang. Klik Cek ongkir lalu pilih kurir.",
   alamat: "Masukkan alamat pengiriman yang lengkap.",
   "keranjang-kosong": "Keranjang kosong. Pilih produk terlebih dahulu.",
   "stok-kurang": "Stok tidak cukup atau jumlah melebihi stok tersedia. Sesuaikan jumlah di keranjang lalu coba lagi.",
@@ -105,7 +106,7 @@ export default async function KeranjangPage({
                         <td data-label="Aksi">
                           <form action={hapusDariKeranjang}>
                             <input type="hidden" name="id_varian" value={item.id_varian} />
-                            <button className="button danger button-small" type="submit">Hapus</button>
+                            <button className="button danger button-small" type="submit" data-konfirmasi="Hapus barang ini dari keranjang?">Hapus</button>
                             <MemuatForm />
                           </form>
                         </td>
@@ -121,15 +122,7 @@ export default async function KeranjangPage({
             <p className="eyebrow">Langkah berikutnya</p>
             <h2 id="judul-checkout">Buat pesanan</h2>
             <p className="muted">Stok akan dipesan setelah pesanan berhasil dibuat. Batas pembayaran adalah 24 jam.</p>
-            <form action={buatPesanan} className="form-stack">
-              <label className="field">
-                <span>Alamat pengiriman</span>
-                <textarea name="alamat_kirim" autoComplete="street-address" rows={4} minLength={8} maxLength={2000} defaultValue={pelanggan.alamat} required />
-              </label>
-              <div className="total-line"><span>Total saat ini</span><strong>{rupiah(total)}</strong></div>
-              <button className="button primary wide" type="submit">Buat pesanan</button>
-              <MemuatForm />
-            </form>
+            <FormPesanan key={total} alamat={pelanggan.alamat} subtotal={total} />
           </section>
         </div>
       )}

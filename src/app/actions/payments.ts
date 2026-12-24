@@ -218,7 +218,7 @@ export async function mulaiPembayaranMidtrans(formData: FormData) {
         );
         if (
           !Number.isSafeInteger(amount) ||
-          !detailTotal.equals(pesanan.total) ||
+          detailTotal.greaterThan(pesanan.total) ||
           pesanan.detail_pesanan.some(
             (item) => !Number.isSafeInteger(item.harga_satuan.toNumber()),
           )
@@ -252,6 +252,8 @@ export async function mulaiPembayaranMidtrans(formData: FormData) {
           quantity: item.jumlah,
           name: `${item.varian_produk.produk.nama_produk} ${item.varian_produk.ukuran} ${item.varian_produk.warna}`.slice(0, 50),
         }));
+        const ongkir = amount - detailTotal.toNumber();
+        if (ongkir > 0) itemDetails.push({ id: "ongkir", price: ongkir, quantity: 1, name: "Ongkos kirim" });
         const redirectUrl = await buatSnapTransaction(config, {
           transaction_details: {
             order_id: orderId,

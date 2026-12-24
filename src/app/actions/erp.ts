@@ -28,6 +28,7 @@ import {
   potongStokFisikTerkirim,
 } from "@/lib/orders";
 import { prisma } from "@/lib/prisma";
+import { ambilTarif, barangKeranjang } from "@/lib/ongkir";
 
 function teks(formData: FormData, nama: string) {
   const nilai = formData.get(nama);
@@ -56,6 +57,7 @@ function perbaruiHalamanOperasional() {
   ]) {
     revalidatePath(path);
   }
+  revalidatePath("/", "layout");
 }
 
 const uuid = z.string().uuid();
@@ -89,7 +91,7 @@ async function kunciVarianKeranjang(
   return varian[0];
 }
 
-export async function tambahKeranjang(formData: FormData) {
+export async function tambahKeranjang(formData: FormData): Promise<{ ok: boolean; pesan: string }> {
   const pelanggan = await requireCustomer();
   const data = z.object({
     id_varian: uuid,
@@ -98,7 +100,7 @@ export async function tambahKeranjang(formData: FormData) {
     id_varian: teks(formData, "id_varian"),
     jumlah: teks(formData, "jumlah"),
   });
-  if (!data.success) gagal("/", "data-produk");
+  if (!data.success) return { ok: false, pesan: "Data produk tidak valid." };
 
   try {
     await prisma.$transaction(async (tx) => {
@@ -136,12 +138,19 @@ export async function tambahKeranjang(formData: FormData) {
       });
     });
   } catch (error) {
-    if (error instanceof DomainError) gagal("/", error.code);
+    if (error instanceof DomainError) {
+      const pesan: Record<string, string> = {
+        "stok-habis": "Varian ini tidak tersedia.",
+        "stok-kurang": "Jumlah melebihi stok yang tersedia.",
+        "batas-jumlah": "Maksimal 100 unit per varian.",
+      };
+      return { ok: false, pesan: pesan[error.code] ?? "Gagal menambahkan barang." };
+    }
     throw error;
   }
 
-  revalidatePath("/keranjang");
-  redirect("/keranjang?ditambahkan=1");
+  revalidatePath("/", "layout");
+  return { ok: true, pesan: "Ditambahkan ke keranjang." };
 }
 
 export async function ubahJumlahKeranjang(formData: FormData) {
@@ -187,7 +196,7 @@ export async function ubahJumlahKeranjang(formData: FormData) {
     if (error instanceof DomainError) gagal("/keranjang", error.code);
     throw error;
   }
-  revalidatePath("/keranjang");
+  revalidatePath("/", "layout");
   redirect("/keranjang?diperbarui=1");
 }
 
@@ -205,7 +214,7 @@ export async function hapusDariKeranjang(formData: FormData) {
       },
     });
   });
-  revalidatePath("/keranjang");
+  revalidatePath("/", "layout");
   redirect("/keranjang?dihapus=1");
 }
 
@@ -214,6 +223,14 @@ export async function buatPesanan(formData: FormData) {
   await batalkanPesananKedaluwarsa();
   const alamat = z.string().trim().min(8).max(2000).safeParse(teks(formData, "alamat_kirim"));
   if (!alamat.success) gagal("/keranjang", "alamat");
+
+  // Harga ongkir dihitung ulang di server; angka dari browser tidak dipercaya.
+  const kodePos = teks(formData, "kode_pos");
+  if (!/^\d{5}$/.test(kodePos)) gagal("/keranjang", "ongkir");
+  const barang = await barangKeranjang(pelanggan.id_pelanggan);
+  if (!barang.length) gagal("/keranjang", "keranjang-kosong");
+  const tarif = (await ambilTarif(kodePos, barang).catch(() => [])).find((t) => t.kode === teks(formData, "kurir"));
+  if (!tarif) gagal("/keranjang", "ongkir");
 
   try {
     const id_pesanan = await prisma.$transaction(async (tx) => {
@@ -235,6 +252,10 @@ export async function buatPesanan(formData: FormData) {
         new Prisma.Decimal(0),
       );
       if (!total.greaterThan(0)) throw new DomainError("total-pesanan");
+      // Keranjang berubah sejak ongkir dihitung: minta cek ulang.
+      const jumlahHitung = barang.reduce((n, b) => n + b.jumlah, 0);
+      if (keranjang.reduce((n, i) => n + i.jumlah, 0) !== jumlahHitung) throw new DomainError("ongkir");
+      const totalBayar = total.add(tarif.harga);
 
       for (const item of keranjang) {
         if (!item.varian_produk.produk.aktif) throw new DomainError("produk-nonaktif");
@@ -249,9 +270,9 @@ export async function buatPesanan(formData: FormData) {
       const pesanan = await tx.pesanan.create({
         data: {
           id_pelanggan: pelanggan.id_pelanggan,
-          alamat_kirim: alamat.data,
+          alamat_kirim: `${alamat.data} (Kode pos ${kodePos} · Kurir: ${tarif.nama})`,
           batas_bayar: new Date(Date.now() + 24 * 60 * 60 * 1000),
-          total,
+          total: totalBayar,
           detail_pesanan: {
             create: keranjang.map((item) => ({
               id_varian: item.id_varian,
