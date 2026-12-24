@@ -1,4 +1,5 @@
 import { Peran, StatusPesanan } from "@prisma/client";
+import { StatusBadge } from "@/components/status-badge";
 import { KepalaLaporan } from "@/components/kepala-laporan";
 import { rupiah } from "@/lib/format";
 import { batalkanPesananKedaluwarsa } from "@/lib/orders";
@@ -70,7 +71,7 @@ export default async function LaporanPenjualanPage({ searchParams }: { searchPar
                   <th scope="row">{waktu.format(p.tanggal_pesan)}<br /><small>#{p.id_pesanan.slice(0, 8)}</small></th>
                   <td data-label="Pelanggan">{p.pelanggan.pengguna.nama}</td>
                   <td data-label="Barang">{p.detail_pesanan.map((d) => `${d.varian_produk.produk.nama_produk} ${d.varian_produk.ukuran} ${d.varian_produk.warna} × ${d.jumlah}`).join(", ")}</td>
-                  <td data-label="Status">{p.status_pesanan.replaceAll("_", " ")}</td>
+                  <td data-label="Status"><StatusBadge value={p.status_pesanan} /></td>
                   <td data-label="Total">{rupiah(p.total)}</td>
                 </tr>
               ))}</tbody>

@@ -12,7 +12,7 @@ export function HeaderSembunyi() {
     const atur = (sembunyi: boolean) => {
       const header = document.querySelector(".site-header");
       // Tetap tampil saat dinavigasi dengan keyboard atau menu sedang terbuka.
-      const dipakai = header?.querySelector(":focus-visible, details[open]");
+      const dipakai = header?.querySelector(":focus-visible, details[open], .menu-hp[data-buka]");
       header?.toggleAttribute("data-sembunyi", sembunyi && !dipakai);
     };
     const gulir = () => {

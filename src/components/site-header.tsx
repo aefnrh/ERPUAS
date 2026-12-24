@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Peran } from "@prisma/client";
 import { currentUser } from "@/lib/permissions";
+import { MenuHp } from "@/components/menu-hp";
 import { MenuLainnya, NavLink } from "@/components/nav-link";
 import { SignOutButton } from "@/components/sign-out-button";
 
@@ -39,6 +40,7 @@ export async function SiteHeader() {
         <Link className="brand" href={pengguna && pengguna.peran !== "pelanggan" ? "/dashboard" : "/"} aria-label="Tumbler Gluglu, beranda">
           Gluglu<span>®</span>
         </Link>
+        <MenuHp>
         <nav className="site-nav" aria-label="Navigasi utama">
           {(!pengguna || pengguna.peran === "pelanggan") && <NavLink href="/" label="Katalog" />}
           {pengguna ? (
@@ -58,6 +60,7 @@ export async function SiteHeader() {
             </>
           )}
         </nav>
+        </MenuHp>
       </div>
     </header>
   );

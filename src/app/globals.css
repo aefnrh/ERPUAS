@@ -1025,3 +1025,25 @@ body:has(.page-wrap){background:radial-gradient(50rem 26rem at 50% 0%,#1f3d3526,
   .page-wrap .data-table{font-size:10pt;min-width:0}
   .data-table tr{break-inside:avoid}
 }
+
+/* Navbar HP: satu baris dengan tombol menu */
+.tombol-menu{display:none}
+.menu-hp{display:contents}
+@media(max-width:46rem){
+  .site-header .header-inner,.site-header:has(~ .toko) .header-inner{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0;padding:6px 8px 6px 20px;border-radius:28px}
+  .tombol-menu{display:grid;place-content:center;gap:5px;width:44px;height:44px;border:1px solid #ffffff80;border-radius:50%;background:#ffffff2e;cursor:pointer}
+  .tombol-menu span{display:block;width:18px;height:2px;border-radius:2px;background:#fff;transition:transform .2s,opacity .2s}
+  .tombol-menu[aria-expanded="true"] span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+  .tombol-menu[aria-expanded="true"] span:nth-child(2){opacity:0}
+  .tombol-menu[aria-expanded="true"] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+  .menu-hp{display:none;width:100%}
+  .menu-hp[data-buka]{display:block}
+  .site-header .site-nav{display:flex;flex-direction:column;align-items:stretch;gap:2px;width:100%;max-height:70dvh;overflow-y:auto;margin-top:8px;padding:8px 0 4px;border-top:1px solid #ffffff40}
+  .site-header .site-nav :is(a,button,summary){width:100%;display:flex;justify-content:flex-start;align-items:center;min-height:44px;padding:8px 14px;border-radius:14px;translate:none;transform:none}
+  .site-header .site-nav .nav-user{padding:10px 14px 2px;font-size:.8rem;opacity:.8;border-top:1px solid #ffffff40}
+  .site-header .menu-lain{width:100%}
+  .site-header .menu-isi{position:static;min-width:0;margin-top:2px;padding:4px 0 4px 12px;background:none;border:0;box-shadow:none}
+  .site-header:not(:has(~ .toko)) .header-inner{background:#1f3d35e6}
+  .site-header:has(~ .toko) .header-inner:has(.menu-hp[data-buka]){background:#1c1917d9}
+  .data-table tbody th{display:block;width:100%;padding:8px 0;border-bottom:1px solid #e3e9e5;text-align:left}
+}
