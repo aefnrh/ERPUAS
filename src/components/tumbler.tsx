@@ -9,8 +9,15 @@ import botol from "@/assets/model-botol.png";
 import travel from "@/assets/model-travel.png";
 import anak from "@/assets/model-anak.png";
 
+import azul from "@/assets/model-azul.png";
+import slim from "@/assets/model-slim.png";
+import jinjing from "@/assets/model-jinjing.png";
+
 // Model dikenali dari kata pada nama produk.
 export const modelTumbler = [
+  { cocok: /azul/i, foto: azul, nama: "Azul", warna: "Blue Azul", ket: "Botol bermotif biru dan putih.", bg: "#1f3a93", unggulan: true },
+  { cocok: /jinjing/i, foto: jinjing, nama: "Botol Jinjing", warna: "Hitam Jinjing", ket: "Tumbler hitam dengan pegangan jinjing.", bg: "#35383d" },
+  { cocok: /slim|termos/i, foto: slim, nama: "Termos Slim", warna: "Abu Slim", ket: "Termos ramping, abu-abu dan hitam.", bg: "#5c646b" },
   { cocok: /gagang|jumbo|handle/i, foto: gagang, nama: "Jumbo Gagang", warna: "Pink Jumbo", ket: "Ukuran besar dengan gagang dan sedotan.", bg: "#c2307a" },
   { cocok: /flip|owala/i, foto: botol, nama: "Botol Flip", warna: "Sage Flip", ket: "Botol ramping dengan tutup flip.", bg: "#5f7040" },
   { cocok: /travel|mug/i, foto: travel, nama: "Travel Mug", warna: "Blue Mug", ket: "Mug perjalanan bergagang.", bg: "#2c6f9e" },

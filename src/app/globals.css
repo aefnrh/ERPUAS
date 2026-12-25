@@ -1165,3 +1165,5 @@ body:has(.page-wrap)::after,body:has(.auth-page)::after{right:-14vmax;bottom:-16
 .m-kaca h3{font-size:1.25rem;font-weight:800;margin:0;color:#fff}.m-kaca p{margin:0;flex:1}.m-kaca a{color:#fff;font-weight:700}
 @media(max-width:900px){.m-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:600px){.m-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px}.m-kartu{flex:0 0 76%;scroll-snap-align:center}}
+.toko .product-card.unggulan{order:-1;outline:3px solid #ffd54a}
+.toko .best{align-self:flex-start;background:#ffd54a;color:#1c1917;font-weight:800;font-size:.85rem;padding:5px 14px;border-radius:99px;text-shadow:none}

@@ -89,9 +89,15 @@ export default async function KatalogPage({
     ...segera.map((m) => ({ id: `model-${m.nama}`, label: m.nama, nama: m.nama, warna: m.warna, deskripsi: m.ket, harga: "Segera hadir" })),
   );
 
+  // Produk unggulan tampil paling awal di slider.
+  const unggulan = (nama: string) => modelTumbler.some((m) => m.unggulan && m.cocok.test(nama));
+  const urut = slides
+    .map((s) => ({ ...s, unggulan: unggulan(s.nama) }))
+    .sort((x, y) => Number(y.unggulan) - Number(x.unggulan));
+
   return (
     <main id="konten" className="toko">
-      {slides.length > 0 && <HeroSlider slides={slides} />}
+      {urut.length > 0 && <HeroSlider slides={urut} />}
 
       <div className="jalan" aria-hidden="true">
         <div>{"Gluglu • Tetap dingin • Tetap hangat • Bawa ke mana saja • ".repeat(8)}</div>
@@ -147,9 +153,10 @@ export default async function KatalogPage({
             const utama = item.varian_produk.find((v) => v.stok_fisik > v.stok_dipesan) ?? item.varian_produk[0];
             const habis = item.varian_produk.every((v) => v.stok_fisik <= v.stok_dipesan);
             return (
-              <article className="product-card" key={item.id_produk} style={{ background: temaWarna(utama.warna).bg }}>
+              <article className={unggulan(item.nama_produk) ? "product-card unggulan" : "product-card"} key={item.id_produk} style={{ background: temaWarna(utama.warna).bg }}>
                 <div className="product-art" aria-hidden="true"><Tumbler warna={utama.warna} nama={item.nama_produk} /></div>
                 <div className="product-body">
+                  {unggulan(item.nama_produk) && <span className="best">★ Best Seller</span>}
                   <h3>{item.nama_produk}</h3>
                   <p className="muted">{item.deskripsi}</p>
                   <div className="product-meta">
@@ -163,9 +170,10 @@ export default async function KatalogPage({
             );
           })}
           {segera.map((m) => (
-            <article className="product-card" key={m.nama} style={{ background: m.bg }}>
+            <article className={m.unggulan ? "product-card unggulan" : "product-card"} key={m.nama} style={{ background: m.bg }}>
               <div className="product-art" aria-hidden="true"><Tumbler warna={m.warna} nama={m.nama} /></div>
               <div className="product-body">
+                {m.unggulan && <span className="best">★ Best Seller</span>}
                 <h3>{m.nama}</h3>
                 <p className="muted">{m.ket}</p>
                 <div className="product-meta"><span className="pill">{m.warna}</span></div>

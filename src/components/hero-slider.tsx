@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Tumbler, temaWarna } from "@/components/tumbler";
 
-export type Slide = { id: string; label?: string; nama: string; warna: string; deskripsi: string; harga: string };
+export type Slide = { id: string; label?: string; unggulan?: boolean; nama: string; warna: string; deskripsi: string; harga: string };
 
 export function HeroSlider({ slides }: { slides: Slide[] }) {
   const [i, setI] = useState(0);
@@ -107,6 +107,7 @@ export function HeroSlider({ slides }: { slides: Slide[] }) {
       })}
 
       <div className="kaca lg-info" key={`info-${s.id}`}>
+        {s.unggulan && <span className="best">★ Best Seller</span>}
         <h1>{s.nama}</h1>
         <p>{s.deskripsi}</p>
         <strong>{s.harga}</strong>
