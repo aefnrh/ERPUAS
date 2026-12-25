@@ -5,7 +5,7 @@ import { useState, useTransition, type FormEvent } from "react";
 import { tambahKeranjang } from "@/app/actions/erp";
 import { Tumbler, temaWarna } from "@/components/tumbler";
 
-export type Varian = { id: string; warna: string; ukuran: string; harga: string; tersedia: number; diKeranjang: number };
+export type Varian = { id: string; nama: string; warna: string; ukuran: string; harga: string; tersedia: number; diKeranjang: number };
 
 export function PilihVarian({ varian, pelanggan }: { varian: Varian[]; pelanggan: boolean }) {
   const [id, setId] = useState((varian.find((v) => v.tersedia > 0) ?? varian[0]).id);
@@ -37,7 +37,7 @@ export function PilihVarian({ varian, pelanggan }: { varian: Varian[]; pelanggan
 
   return (
     <div className="detail-produk">
-      <div className="detail-foto" style={{ background: temaWarna(v.warna).bg }}><Tumbler warna={v.warna} /></div>
+      <div className="detail-foto" style={{ background: temaWarna(v.warna).bg }}><Tumbler warna={v.warna} nama={v.nama} /></div>
       <div className="card panel form-stack">
         {(["warna", "ukuran"] as const).map((k) => (
           <fieldset key={k} className="pilihan">
@@ -49,7 +49,7 @@ export function PilihVarian({ varian, pelanggan }: { varian: Varian[]; pelanggan
         ))}
         <p className="product-price">{v.harga}</p>
         <p className="muted">
-          {v.warna} · {v.ukuran} · {v.tersedia > 0 ? `stok ${v.tersedia}` : "stok habis"}
+          {v.nama} · {v.warna} · {v.ukuran} · {v.tersedia > 0 ? `stok ${v.tersedia}` : "stok habis"}
           {v.diKeranjang > 0 && ` · ${v.diKeranjang} di keranjang`}
         </p>
         {!pelanggan ? (

@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Tumbler, temaWarna } from "@/components/tumbler";
 
-export type Slide = { id: string; nama: string; warna: string; deskripsi: string; harga: string };
+export type Slide = { id: string; label?: string; nama: string; warna: string; deskripsi: string; harga: string };
 
 export function HeroSlider({ slides }: { slides: Slide[] }) {
   const [i, setI] = useState(0);
@@ -65,11 +65,11 @@ export function HeroSlider({ slides }: { slides: Slide[] }) {
       }}
     >
       {[1, 2, 3].map((k) => <i key={k} className={`lg-cair lg-cair${k}`} style={{ background: temaWarna(s.warna).isi }} aria-hidden="true" />)}
-      <span className="lg-kata" key={s.warna} aria-hidden="true">{s.warna}</span>
+      <span className="lg-kata" key={`kata-${s.id}`} style={{ fontSize: `min(23rem, ${170 / Math.max((s.label ?? s.warna).length, 7)}vw)` }} aria-hidden="true">{s.label ?? s.warna}</span>
 
       <nav className="kaca lg-tab" aria-label="Pilih warna">
         {slides.map((x, k) => (
-          <button type="button" key={x.id} aria-current={k === aktif} onClick={() => setI(k)}>{x.warna}</button>
+          <button type="button" key={x.id} aria-current={k === aktif} onClick={() => setI(k)}>{x.label ?? x.warna}</button>
         ))}
       </nav>
       {n > 1 && (
@@ -100,17 +100,17 @@ export function HeroSlider({ slides }: { slides: Slide[] }) {
             onClick={() => { if (geserX.current) return; if (j) setI(k); else setBesar(true); }}
             style={{ transform: `translateX(calc(-50% + ${j} * min(22vw, 290px) + var(--tarik, 0px) * ${j ? 0.35 : 0.7})) scale(${j ? 0.5 : 1})`, opacity: jauh > 1 ? 0 : j ? 0.55 : 1, pointerEvents: jauh > 1 ? "none" : "auto", zIndex: 4 - jauh }}
           >
-            <Tumbler warna={p.warna} />
-            <span className="lg-pantul" aria-hidden="true"><Tumbler warna={p.warna} /></span>
+            <Tumbler warna={p.warna} nama={p.nama} />
+            <span className="lg-pantul" aria-hidden="true"><Tumbler warna={p.warna} nama={p.nama} /></span>
           </button>
         );
       })}
 
-      <div className="kaca lg-info" key={s.id}>
+      <div className="kaca lg-info" key={`info-${s.id}`}>
         <h1>{s.nama}</h1>
         <p>{s.deskripsi}</p>
         <strong>{s.harga}</strong>
-        <a className="kaca lg-tombol" href="#produk">Beli sekarang</a>
+        <a className="kaca lg-tombol" href="#produk">{s.harga === "Segera hadir" ? "Lihat katalog" : "Beli sekarang"}</a>
       </div>
 
       <button type="button" className="kaca lg-panah kiri" onClick={() => geser(-1)} aria-label="Sebelumnya">←</button>
@@ -123,10 +123,10 @@ export function HeroSlider({ slides }: { slides: Slide[] }) {
         onClose={() => setBesar(false)}
       >
           <div className="kaca lg-kartu">
-            <Tumbler warna={s.warna} />
+            <Tumbler warna={s.warna} nama={s.nama} />
             <h2 id="judul-detail-tumbler">{s.nama} · {s.warna}</h2>
             <strong>{s.harga}</strong>
-            <a className="kaca lg-tombol" href="#produk" onClick={() => setBesar(false)}>Beli di katalog</a>
+            <a className="kaca lg-tombol" href="#produk" onClick={() => setBesar(false)}>{s.harga === "Segera hadir" ? "Lihat katalog" : "Beli di katalog"}</a>
             <form method="dialog">
               <button type="submit" className="kaca lg-tombol" autoFocus>Tutup</button>
             </form>

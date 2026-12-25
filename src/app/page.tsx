@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { Efek } from "@/components/efek";
 import { FilterBar } from "@/components/filter-bar";
 import { HeroSlider } from "@/components/hero-slider";
-import { Tumbler, temaWarna } from "@/components/tumbler";
+import { modelKlasik, modelTumbler, Tumbler, temaWarna } from "@/components/tumbler";
 import { currentUser } from "@/lib/permissions";
 import { batalkanPesananKedaluwarsa } from "@/lib/orders";
 import { prisma } from "@/lib/prisma";
@@ -67,17 +67,27 @@ export default async function KatalogPage({
       orderBy: { warna: "asc" },
     }),
   ]);
-  // Etalase memakai satu varian per warna, maksimal 6.
-  const semua = produk.flatMap((item) =>
-        item.varian_produk.map((v) => ({
-            id: String(v.id_varian),
-            nama: item.nama_produk,
-            warna: v.warna,
-            deskripsi: item.deskripsi ?? "",
-            harga: rupiah(v.harga),
-        })),
+  // Model klasik digabung jadi satu; warna dan ukuran dipilih di halaman produk.
+  const klasik = produk.filter((p) => modelKlasik(p.nama_produk));
+  const lainnya = produk.filter((p) => !modelKlasik(p.nama_produk));
+  const varianKlasik = klasik.flatMap((p) => p.varian_produk).sort((x, y) => Number(x.harga) - Number(y.harga));
+  const warnaKlasik = [...new Set(varianKlasik.map((v) => v.warna))];
+  const ukuranKlasik = [...new Set(varianKlasik.map((v) => v.ukuran))];
+  const contoh = varianKlasik.find((v) => v.stok_fisik > v.stok_dipesan) ?? varianKlasik[0];
+  const slides = [
+    ...(contoh
+      ? [{ id: "klasik", label: "Classic", nama: "Gluglu Classic", warna: contoh.warna, deskripsi: `Tersedia ${warnaKlasik.length} warna dan ${ukuranKlasik.length} ukuran.`, harga: `Mulai ${rupiah(varianKlasik[0].harga)}` }]
+      : []),
+    ...lainnya.map((p) => ({ id: p.id_produk, label: p.nama_produk.replace(/^Gluglu\s+/i, ""), nama: p.nama_produk, warna: p.varian_produk[0].warna, deskripsi: p.deskripsi ?? "", harga: `Mulai ${rupiah(p.varian_produk[0].harga)}` })),
+  ];
+
+  // Model yang belum ada di database tampil sebagai "Segera hadir", hanya saat tanpa filter.
+  const segera = q || query.ukuran || query.warna
+    ? []
+    : modelTumbler.filter((m) => !produk.some((p) => m.cocok.test(p.nama_produk)));
+  slides.push(
+    ...segera.map((m) => ({ id: `model-${m.nama}`, label: m.nama, nama: m.nama, warna: m.warna, deskripsi: m.ket, harga: "Segera hadir" })),
   );
-  const slides = [...new Map(semua.map((v) => [v.warna, v])).values()].slice(0, 6);
 
   return (
     <main id="konten" className="toko">
@@ -117,12 +127,28 @@ export default async function KatalogPage({
           ]}
         />
         <div className="product-grid">
-          {produk.map((item) => {
+          {contoh && (
+            <article className="product-card" style={{ background: temaWarna(contoh.warna).bg }}>
+              <div className="product-art" aria-hidden="true"><Tumbler warna={contoh.warna} /></div>
+              <div className="product-body">
+                <h3>Gluglu Classic</h3>
+                <p className="muted">Tumbler klasik. Pilih warna dan ukuran sebelum masuk keranjang.</p>
+                <div className="product-meta">
+                  {warnaKlasik.map((w) => <span className="pill" key={w}>{w}</span>)}
+                  {ukuranKlasik.map((u) => <span className="pill" key={u}>{u}</span>)}
+                  {varianKlasik.every((v) => v.stok_fisik <= v.stok_dipesan) && <span className="status error">Stok habis</span>}
+                </div>
+                <p className="product-price">Mulai {rupiah(varianKlasik[0].harga)}</p>
+                <Link className="button primary wide" href={`/produk/${klasik[0].id_produk}`}>Pilih warna dan ukuran</Link>
+              </div>
+            </article>
+          )}
+          {lainnya.map((item) => {
             const utama = item.varian_produk.find((v) => v.stok_fisik > v.stok_dipesan) ?? item.varian_produk[0];
             const habis = item.varian_produk.every((v) => v.stok_fisik <= v.stok_dipesan);
             return (
               <article className="product-card" key={item.id_produk} style={{ background: temaWarna(utama.warna).bg }}>
-                <div className="product-art" aria-hidden="true"><Tumbler warna={utama.warna} /></div>
+                <div className="product-art" aria-hidden="true"><Tumbler warna={utama.warna} nama={item.nama_produk} /></div>
                 <div className="product-body">
                   <h3>{item.nama_produk}</h3>
                   <p className="muted">{item.deskripsi}</p>
@@ -136,6 +162,17 @@ export default async function KatalogPage({
               </article>
             );
           })}
+          {segera.map((m) => (
+            <article className="product-card" key={m.nama} style={{ background: m.bg }}>
+              <div className="product-art" aria-hidden="true"><Tumbler warna={m.warna} nama={m.nama} /></div>
+              <div className="product-body">
+                <h3>{m.nama}</h3>
+                <p className="muted">{m.ket}</p>
+                <div className="product-meta"><span className="pill">{m.warna}</span></div>
+                <p className="product-price">Segera hadir</p>
+              </div>
+            </article>
+          ))}
         </div>
         {produk.length === 0 && (
           <p className="empty-state card">Produk tidak ditemukan. Coba ubah kata kunci atau filter.</p>

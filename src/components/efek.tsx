@@ -8,7 +8,7 @@ export function Efek() {
     if (!toko || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     // Muncul satu per satu saat digulir ke bawah, terulang jika digulir naik lalu turun lagi
-    const sasaran = ".page-heading > div > *, .page-heading > p, .filter-form > *, .product-card, .page-footer strong";
+    const sasaran = ".page-heading > div > *, .page-heading > p, .filter-form > *, .product-card, .m-kartu, .page-footer strong";
     const pengamat = new IntersectionObserver((daftar) => {
       let urutan = 0;
       for (const d of daftar) {
